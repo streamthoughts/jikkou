@@ -82,6 +82,14 @@ public class SchemaRegistrySubjectCollector extends ContextualExtension implemen
         init(context.<SchemaRegistryExtensionProvider>provider().clientConfig());
     }
 
+    /**
+     * {@inheritDoc}
+     **/
+    @Override
+    public List<ConfigProperty<?>> configProperties() {
+        return List.of(Config.DEFAULT_GLOBAL_COMPATIBILITY_LEVEL);
+    }
+
     private void init(@NotNull SchemaRegistryClientConfig config) {
         this.config = config;
         this.schemaRegistrySubjectFactory = new V1SchemaRegistrySubjectFactory(
