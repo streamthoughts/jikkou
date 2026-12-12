@@ -13,6 +13,9 @@ import io.jikkou.core.exceptions.ValidationException;
 import io.jikkou.core.validation.Validation;
 import io.jikkou.core.validation.ValidationError;
 import io.jikkou.core.validation.ValidationResult;
+import io.jikkou.kafka.model.KafkaClientQuotaConfigs;
+import io.jikkou.kafka.model.KafkaClientQuotaEntity;
+import io.jikkou.kafka.model.KafkaClientQuotaType;
 import io.jikkou.kafka.models.V1KafkaClientQuota;
 import io.jikkou.kafka.models.V1KafkaClientQuotaSpec;
 import org.jetbrains.annotations.NotNull;
@@ -47,7 +50,38 @@ public class ClientQuotaValidation implements Validation<V1KafkaClientQuota> {
             return ValidationResult.failure(new ValidationError(getName(), resource, e.getMessage()));
         }
 
+        // Kafka does not allow IP entities to be combined with user or client-id entities,
+        // and only accepts connection_creation_rate for IP entities (and only for them).
+        KafkaClientQuotaType type = spec.getType();
+        KafkaClientQuotaEntity entity = spec.getEntity();
+        KafkaClientQuotaConfigs configs = spec.getConfigs();
+        if (type.isIpBased()) {
+            if (entity != null && (entity.getUser() != null || entity.getClientId() != null)) {
+                return failure(resource, String.format(
+                        "spec.entity for type '%s' must not define 'user' or 'clientId'", type.name()));
+            }
+            if (configs != null && configs.hasNonIpQuotas()) {
+                return failure(resource, String.format(
+                        "spec.configs for type '%s' only supports 'connectionCreationRate'", type.name()));
+            }
+        } else {
+            if (entity != null && entity.getIp() != null) {
+                return failure(resource, String.format(
+                        "spec.entity for type '%s' must not define 'ip' (use type 'IP' or 'IPS_DEFAULT')",
+                        type.name()));
+            }
+            if (configs != null && configs.getConnectionCreationRate().isPresent()) {
+                return failure(resource, String.format(
+                        "spec.configs.connectionCreationRate is only supported for types 'IP' and 'IPS_DEFAULT'"
+                                + " (got: '%s')", type.name()));
+            }
+        }
+
         return ValidationResult.success();
+    }
+
+    private ValidationResult failure(V1KafkaClientQuota resource, String message) {
+        return ValidationResult.failure(new ValidationError(getName(), resource, message));
     }
 
 }

@@ -1,0 +1,16 @@
+---
+apiVersion: "kafka.jikkou.io/v1"
+kind: "KafkaClientQuota"
+spec:
+  type: "IP"
+  entity:
+    ip: "10.0.0.1"
+  configs:
+    connectionCreationRate: 10
+---
+apiVersion: "kafka.jikkou.io/v1"
+kind: "KafkaClientQuota"
+spec:
+  type: "IPS_DEFAULT"
+  configs:
+    connectionCreationRate: 100

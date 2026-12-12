@@ -1,7 +1,7 @@
 {
   "type": "object",
   "title": "V1KafkaClientQuotaEntity",
-  "description": "A secure logical group of clients that share both user principal and client ID.",
+  "description": "The entity to which a client quota applies: a user principal, a client ID, both, or a client IP address.",
   "additionalProperties": {
     "lombok-builder": true,
     "lombok-with": true,
@@ -16,6 +16,10 @@
     "clientId": {
       "type": "string",
       "description": "The client-id."
+    },
+    "ip": {
+      "type": "string",
+      "description": "The client IP address."
     }
   }
 }

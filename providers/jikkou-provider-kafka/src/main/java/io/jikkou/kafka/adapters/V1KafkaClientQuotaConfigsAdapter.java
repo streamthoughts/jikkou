@@ -18,6 +18,7 @@ public final class V1KafkaClientQuotaConfigsAdapter {
     public static final String PRODUCER_BYTE_RATE = "producer_byte_rate";
     public static final String CONSUMER_BYTE_RATE = "consumer_byte_rate";
     public static final String REQUEST_PERCENTAGE = "request_percentage";
+    public static final String CONNECTION_CREATION_RATE = "connection_creation_rate";
     private static final OptionalDouble EMPTY = OptionalDouble.empty();
 
     public static Map<String, Double> toClientQuotaConfigs(KafkaClientQuotaConfigs limits) {
@@ -26,6 +27,7 @@ public final class V1KafkaClientQuotaConfigsAdapter {
             limits.getConsumerByteRate().ifPresent(it -> result.put(CONSUMER_BYTE_RATE, it));
             limits.getProducerByteRate().ifPresent(it -> result.put(PRODUCER_BYTE_RATE, it));
             limits.getRequestPercentage().ifPresent(it -> result.put(REQUEST_PERCENTAGE, it));
+            limits.getConnectionCreationRate().ifPresent(it -> result.put(CONNECTION_CREATION_RATE, it));
         }
         return result;
     }
@@ -37,6 +39,9 @@ public final class V1KafkaClientQuotaConfigsAdapter {
                 .withProducerByteRate(ofNullable(limits.get(PRODUCER_BYTE_RATE)).map(OptionalDouble::of).orElse(EMPTY))
                 .withConsumerByteRate(ofNullable(limits.get(CONSUMER_BYTE_RATE)).map(OptionalDouble::of).orElse(EMPTY))
                 .withRequestPercentage(ofNullable(limits.get(REQUEST_PERCENTAGE)).map(OptionalDouble::of).orElse(EMPTY))
+                .withConnectionCreationRate(ofNullable(limits.get(CONNECTION_CREATION_RATE))
+                        .map(OptionalDouble::of)
+                        .orElse(EMPTY))
                 .build();
     }
 }

@@ -144,6 +144,7 @@ public final class AdminClientKafkaQuotaCollector
                                     .builder()
                                     .withUser(entries.get(ClientQuotaEntity.USER))
                                     .withClientId(entries.get(ClientQuotaEntity.CLIENT_ID))
+                                    .withIp(entries.get(ClientQuotaEntity.IP))
                                     .build())
                             .withConfigs(V1KafkaClientQuotaConfigsAdapter.toClientQuotaConfigs(configs))
                             .build()

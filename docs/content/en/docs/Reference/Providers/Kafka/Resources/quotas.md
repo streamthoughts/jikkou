@@ -13,7 +13,7 @@ aliases:
 {{% pageinfo color="info" %}}
 KafkaClientQuota resources are used to define the quota limits to be applied on Kafka consumers and producers.
 A KafkaClientQuota resource can be used to apply limit to consumers and/or producers identified by a `client-id` or a
-user `principal`.
+user `principal`, or to limit the rate of new connections from a client IP address.
 {{% /pageinfo %}}
 
 ## `KafkaClientQuota`
@@ -33,10 +33,12 @@ spec:
   entity:
     clientId: <The id of the client>    # (required depending on the quota type).
     user: <The principal of the user>   # (required depending on the quota type).
+    ip: <The client IP address>         # (required for type IP).
   configs:
     requestPercentage: <The quota in percentage (%) of total requests>      # (optional)
     producerByteRate: <The quota in bytes for restricting data production>  # (optional)
     consumerByteRate: <The quota in bytes for restricting data consumption> # (optional)
+    connectionCreationRate: <The rate of connection creations per second>   # (optional, IP quotas only)
 ```
 
 ### Quota Types
@@ -49,6 +51,13 @@ The list below describes the supported quota types:
 * `USER_ALL_CLIENTS`: Set default quotas for a specific user and all clients.
 * `CLIENT`: Set default quotas for a specific client.
 * `CLIENTS_DEFAULT`: Set default quotas for all clients.
+* `IP`: Set quotas for a specific client IP address.
+* `IPS_DEFAULT`: Set default quotas for all client IP addresses.
+
+{{% alert title="IP quotas" color="info" %}}
+IP quotas (`IP` and `IPS_DEFAULT`) only support the `connectionCreationRate` config, and their entity cannot define
+`user` or `clientId`. Conversely, `connectionCreationRate` cannot be set on user or client-id quotas.
+{{% /alert %}}
 
 ### Example
 
@@ -86,6 +95,28 @@ spec:
     requestPercentage: 10
     producerByteRate: 1024
     consumerByteRate: 1024
+```
+
+Here is an example that limits the rate of new connections, both for a specific client IP address and by default
+for all IP addresses.
+
+```yaml
+---
+apiVersion: 'kafka.jikkou.io/v1beta2'
+kind: 'KafkaClientQuota'
+spec:
+  type: 'IP'
+  entity:
+    ip: '192.168.1.10'
+  configs:
+    connectionCreationRate: 10
+---
+apiVersion: 'kafka.jikkou.io/v1beta2'
+kind: 'KafkaClientQuota'
+spec:
+  type: 'IPS_DEFAULT'
+  configs:
+    connectionCreationRate: 100
 ```
 
 ## `KafkaClientQuotaList`
