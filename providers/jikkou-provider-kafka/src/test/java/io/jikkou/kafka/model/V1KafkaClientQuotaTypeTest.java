@@ -8,6 +8,7 @@ package io.jikkou.kafka.model;
 
 import io.jikkou.core.exceptions.JikkouRuntimeException;
 import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -64,5 +65,53 @@ class V1KafkaClientQuotaTypeTest {
             put("user", "test");
         }});
         Assertions.assertEquals(KafkaClientQuotaType.USER, result);
+    }
+
+    @Test
+    void shouldThrowExceptionGivenInvalidQuotaTypeIp() {
+        Assertions.assertThrows(JikkouRuntimeException.class, () ->
+                KafkaClientQuotaType.IP.validate(KafkaClientQuotaEntity.builder().build()));
+    }
+
+    @Test
+    void shouldThrowExceptionGivenEmptyIpForQuotaTypeIp() {
+        Assertions.assertThrows(JikkouRuntimeException.class, () ->
+                KafkaClientQuotaType.IP.validate(KafkaClientQuotaEntity.builder().withIp("").build()));
+    }
+
+    @Test
+    void shouldThrowExceptionGivenBlankIpForQuotaTypeIp() {
+        Assertions.assertThrows(JikkouRuntimeException.class, () ->
+                KafkaClientQuotaType.IP.validate(KafkaClientQuotaEntity.builder().withIp("  ").build()));
+    }
+
+    @Test
+    void shouldNotThrowExceptionGivenValidQuotaTypeIp() {
+        Assertions.assertDoesNotThrow(() ->
+                KafkaClientQuotaType.IP.validate(KafkaClientQuotaEntity.builder().withIp("10.0.0.1").build()));
+    }
+
+    @Test
+    void shouldReturnTypeIpGivenIpEntity() {
+        final KafkaClientQuotaType result = KafkaClientQuotaType.from(new HashMap<>() {{
+            put("ip", "10.0.0.1");
+        }});
+        Assertions.assertEquals(KafkaClientQuotaType.IP, result);
+    }
+
+    @Test
+    void shouldReturnTypeIpsDefaultGivenDefaultIpEntity() {
+        final KafkaClientQuotaType result = KafkaClientQuotaType.from(new HashMap<>() {{
+            put("ip", null);
+        }});
+        Assertions.assertEquals(KafkaClientQuotaType.IPS_DEFAULT, result);
+    }
+
+    @Test
+    void shouldConvertIpEntityToEntities() {
+        var entity = KafkaClientQuotaEntity.builder().withIp("10.0.0.1").build();
+        Assertions.assertEquals(Map.of("ip", "10.0.0.1"), KafkaClientQuotaType.IP.toEntities(entity));
+        Assertions.assertEquals(Map.of("ip", KafkaClientQuotaType.DEFAULT_ENTITY),
+                KafkaClientQuotaType.IPS_DEFAULT.toEntities(entity));
     }
 }

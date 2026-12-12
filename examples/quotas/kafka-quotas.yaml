@@ -26,3 +26,25 @@ spec:
     requestPercentage: 10
     producerByteRate: 1024
     consumerByteRate: 1024
+---
+apiVersion: 'kafka.jikkou.io/v1'
+kind: 'KafkaClientQuota'
+metadata:
+  labels: {}
+  annotations: {}
+spec:
+  type: 'IP'
+  entity:
+    ip: '192.168.1.10'
+  configs:
+    connectionCreationRate: 10
+---
+apiVersion: 'kafka.jikkou.io/v1'
+kind: 'KafkaClientQuota'
+metadata:
+  labels: {}
+  annotations: {}
+spec:
+  type: 'IPS_DEFAULT'
+  configs:
+    connectionCreationRate: 100

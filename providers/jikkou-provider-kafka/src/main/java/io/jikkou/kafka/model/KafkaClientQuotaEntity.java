@@ -16,13 +16,14 @@ import java.util.Objects;
 
 
 /**
- * A secure logical group of clients that share both user principal and client ID.
+ * The entity to which a client quota applies: a user principal, a client ID, both, or a client IP address.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@Description("A secure logical group of clients that share both user principal and client ID.")
+@Description("The entity to which a client quota applies: a user principal, a client ID, both, or a client IP address.")
 @JsonPropertyOrder({
         "user",
-        "clientId"
+        "clientId",
+        "ip"
 })
 @Reflectable
 public final class KafkaClientQuotaEntity {
@@ -31,6 +32,8 @@ public final class KafkaClientQuotaEntity {
     private final String user;
     @JsonProperty("clientId")
     private final String clientId;
+    @JsonProperty("ip")
+    private final String ip;
 
     /**
      * Creates a new {@link KafkaClientQuotaEntity} instance.
@@ -38,14 +41,28 @@ public final class KafkaClientQuotaEntity {
      * @param clientId The client-id.
      * @param user     The user.
      */
+    public KafkaClientQuotaEntity(String user, String clientId) {
+        this(user, clientId, null);
+    }
+
+    /**
+     * Creates a new {@link KafkaClientQuotaEntity} instance.
+     *
+     * @param user     The user.
+     * @param clientId The client-id.
+     * @param ip       The client IP address.
+     * @since 1.2.0
+     */
     @ConstructorProperties({
             "user",
-            "clientId"
+            "clientId",
+            "ip"
     })
-    public KafkaClientQuotaEntity(String user, String clientId) {
+    public KafkaClientQuotaEntity(String user, String clientId, String ip) {
         super();
         this.user = user;
         this.clientId = clientId;
+        this.ip = ip;
     }
 
     @JsonProperty("user")
@@ -59,6 +76,17 @@ public final class KafkaClientQuotaEntity {
     }
 
     /**
+     * Gets the client IP address.
+     *
+     * @return the IP address, or {@code null}.
+     * @since 1.2.0
+     */
+    @JsonProperty("ip")
+    public String getIp() {
+        return ip;
+    }
+
+    /**
      * {@inheritDoc}
      **/
     @Override
@@ -66,7 +94,7 @@ public final class KafkaClientQuotaEntity {
         if (this == object) return true;
         if (object == null || getClass() != object.getClass()) return false;
         KafkaClientQuotaEntity that = (KafkaClientQuotaEntity) object;
-        return Objects.equals(user, that.user) && Objects.equals(clientId, that.clientId);
+        return Objects.equals(user, that.user) && Objects.equals(clientId, that.clientId) && Objects.equals(ip, that.ip);
     }
 
     /**
@@ -74,7 +102,7 @@ public final class KafkaClientQuotaEntity {
      **/
     @Override
     public int hashCode() {
-        return Objects.hash(user, clientId);
+        return Objects.hash(user, clientId, ip);
     }
 
     /**
@@ -85,11 +113,12 @@ public final class KafkaClientQuotaEntity {
         return "KafkaClientQuotaEntity[" +
                 "user=" + user +
                 ", clientId=" + clientId +
+                ", ip=" + ip +
                 ']';
     }
 
     public KafkaClientQuotaEntityBuilder toBuilder() {
-        return new KafkaClientQuotaEntityBuilder().withUser(this.user).withClientId(this.clientId);
+        return new KafkaClientQuotaEntityBuilder().withUser(this.user).withClientId(this.clientId).withIp(this.ip);
     }
 
     public static KafkaClientQuotaEntityBuilder builder() {
@@ -99,6 +128,7 @@ public final class KafkaClientQuotaEntity {
     public static class KafkaClientQuotaEntityBuilder {
         private String user;
         private String clientId;
+        private String ip;
 
         KafkaClientQuotaEntityBuilder() {}
 
@@ -112,8 +142,13 @@ public final class KafkaClientQuotaEntity {
             return this;
         }
 
+        public KafkaClientQuotaEntityBuilder withIp(String ip) {
+            this.ip = ip;
+            return this;
+        }
+
         public KafkaClientQuotaEntity build() {
-            return new KafkaClientQuotaEntity(this.user, this.clientId);
+            return new KafkaClientQuotaEntity(this.user, this.clientId, this.ip);
         }
     }
 }
