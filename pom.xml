@@ -127,6 +127,8 @@
         <cel.version>0.9.1</cel.version>
         <avro.version>1.12.1</avro.version>
         <lz4.version>1.11.4</lz4.version>
+        <snappy-java.version>1.1.10.9</snappy-java.version>
+        <guava.version>33.7.2-jre</guava.version>
         <netty.version>4.2.19.Final</netty.version>
         <bouncycastle.version>1.85</bouncycastle.version>
         <httpcore5.version>5.4.4</httpcore5.version>
@@ -178,6 +180,18 @@
                 <version>${netty.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- Override transitive snappy-java from kafka-clients and hadoop-common (CVE-2026-108106, CVE-2026-93451) -->
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>${snappy-java.version}</version>
+            </dependency>
+            <!-- Override transitive guava from cel and jinjava (CVE-2026-102554) -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
             </dependency>
             <!-- Override transitive httpcore5 from httpclient5 (CVE-2026-54399, CVE-2026-54428) -->
             <dependency>
