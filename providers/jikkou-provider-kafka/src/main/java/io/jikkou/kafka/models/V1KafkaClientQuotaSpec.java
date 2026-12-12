@@ -52,11 +52,11 @@ public class V1KafkaClientQuotaSpec {
     /**
      * V1KafkaClientQuotaEntity
      * <p>
-     * A secure logical group of clients that share both user principal and client ID.
+     * The entity to which a client quota applies: a user principal, a client ID, both, or a client IP address.
      * 
      */
     @JsonProperty("entity")
-    @JsonPropertyDescription("A secure logical group of clients that share both user principal and client ID.")
+    @JsonPropertyDescription("The entity to which a client quota applies: a user principal, a client ID, both, or a client IP address.")
     private KafkaClientQuotaEntity entity;
     /**
      * The quota configuration properties.
@@ -103,7 +103,7 @@ public class V1KafkaClientQuotaSpec {
     /**
      * V1KafkaClientQuotaEntity
      * <p>
-     * A secure logical group of clients that share both user principal and client ID.
+     * The entity to which a client quota applies: a user principal, a client ID, both, or a client IP address.
      * 
      */
     @JsonProperty("entity")

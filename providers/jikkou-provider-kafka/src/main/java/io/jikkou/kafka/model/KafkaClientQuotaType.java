@@ -26,6 +26,9 @@ import org.jetbrains.annotations.NotNull;
  *  7. /config/clients/:client-id
  *  8. /config/clients/default
  * </pre>
+ * <p>
+ * IP quotas ({@link #IP} and {@link #IPS_DEFAULT}) are resolved independently: a specific IP quota
+ * takes precedence over the default IP quota.
  */
 public enum KafkaClientQuotaType {
 
@@ -266,6 +269,89 @@ public enum KafkaClientQuotaType {
         public String toPettyString(final @NotNull Map<String, String> entities) {
             return String.format("%s=%s", ClientQuotaEntity.CLIENT_ID, entities.get(ClientQuotaEntity.CLIENT_ID));
         }
+    },
+
+    /**
+     * Set default quotas for all client IP addresses.
+     * i.e., {@literal /config/ips/<default>}
+     *
+     * @since 1.2.0
+     */
+    IPS_DEFAULT() {
+        @Override
+        public void validate(final KafkaClientQuotaEntity entity) throws JikkouRuntimeException {
+            if (entity != null && entity.getIp() != null) {
+                throw new JikkouRuntimeException(
+                        String.format("Defined entity for type '%s' is invalid (expected: ip=null)", this.name())
+                );
+            }
+        }
+
+        @Override
+        public boolean isValid(@NotNull final Map<String, String> entities) {
+            return entities.size() == 1 &&
+                    isDefault(entities, ClientQuotaEntity.IP);
+        }
+
+        @Override
+        public Map<String, String> toEntities(final KafkaClientQuotaEntity entity) {
+            Map<String, String> entities = new HashMap<>();
+            entities.put(ClientQuotaEntity.IP, DEFAULT_ENTITY);
+            return entities;
+        }
+
+        @Override
+        public String toPettyString(final @NotNull Map<String, String> entities) {
+            return String.format("%s=%s", ClientQuotaEntity.IP, "<default>");
+        }
+
+        @Override
+        public boolean isIpBased() {
+            return true;
+        }
+    },
+
+    /**
+     * Set quotas for a specific client IP address.
+     * i.e., {@literal /config/ips/<ip>}
+     *
+     * @since 1.2.0
+     */
+    IP() {
+        @Override
+        public void validate(final KafkaClientQuotaEntity entity) throws JikkouRuntimeException {
+            if (entity == null || !isValid(toEntities(entity))) {
+                throw new JikkouRuntimeException(
+                        String.format("Defined entity for type '%s' is invalid (expected: ip=<ip-address>)", this.name())
+                );
+            }
+        }
+
+        @Override
+        public boolean isValid(final @NotNull Map<String, String> entities) {
+            // A blank IP must be rejected: it would otherwise be mapped to the default entity
+            // and silently apply the quota to all client IPs (i.e., IPS_DEFAULT).
+            return entities.size() == 1 &&
+                    isNotDefault(entities, ClientQuotaEntity.IP) &&
+                    !entities.get(ClientQuotaEntity.IP).isBlank();
+        }
+
+        @Override
+        public Map<String, String> toEntities(final @NotNull KafkaClientQuotaEntity entity) {
+            Map<String, String> entities = new HashMap<>();
+            entities.put(ClientQuotaEntity.IP, entity.getIp());
+            return entities;
+        }
+
+        @Override
+        public String toPettyString(final @NotNull Map<String, String> entities) {
+            return String.format("%s=%s", ClientQuotaEntity.IP, entities.get(ClientQuotaEntity.IP));
+        }
+
+        @Override
+        public boolean isIpBased() {
+            return true;
+        }
     };
 
     public static final String DEFAULT_ENTITY = "";
@@ -285,6 +371,16 @@ public enum KafkaClientQuotaType {
      * @return {@code true} if the map is valid, {@code false} otherwise.
      */
     public abstract boolean isValid(@NotNull final Map<String, String> entities);
+
+    /**
+     * Checks whether this type applies to client IP addresses rather than to users or client-ids.
+     *
+     * @return {@code true} if this is an IP-based quota type, {@code false} otherwise.
+     * @since 1.2.0
+     */
+    public boolean isIpBased() {
+        return false;
+    }
 
     /**
      * Converts a given {@link KafkaClientQuotaEntity} into map of quota entities.
