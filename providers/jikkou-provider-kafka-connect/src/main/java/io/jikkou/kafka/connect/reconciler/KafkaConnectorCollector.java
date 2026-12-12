@@ -76,6 +76,14 @@ public final class KafkaConnectorCollector extends ContextualExtension implement
      * {@inheritDoc}
      **/
     @Override
+    public List<ConfigProperty<?>> configProperties() {
+        return List.of(Config.EXPAND_STATUS, Config.CONNECT_CLUSTER);
+    }
+
+    /**
+     * {@inheritDoc}
+     **/
+    @Override
     public ResourceList<V1KafkaConnector> listAll(final @NotNull Configuration configuration,
                                                   final @NotNull Selector selector) {
 

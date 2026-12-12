@@ -74,6 +74,14 @@ public class AwsGlueSchemaCollector extends ContextualExtension implements Colle
      * {@inheritDoc}
      **/
     @Override
+    public List<ConfigProperty<?>> configProperties() {
+        return List.of(Config.REGISTRY_NAME);
+    }
+
+    /**
+     * {@inheritDoc}
+     **/
+    @Override
     public Optional<AwsGlueSchema> get(@NotNull String name, @NotNull Configuration configuration) {
 
         final String registryName = Config.REGISTRY_NAME.getOptional(configuration)
