@@ -30,10 +30,10 @@ jobs:
       security-events: write
     steps:
     - name: 'Checkout code'
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: 'Set up JDK'
-      uses: actions/setup-java@v6
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         java-version: ${{ env.JAVA_VERSION }}
         distribution: ${{ env.JAVA_DISTRO }}
@@ -41,7 +41,7 @@ jobs:
         cache: maven
 
     - name: Cache SonarCloud packages
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.sonar/cache
         key: ${{ runner.os }}-sonar
@@ -67,7 +67,7 @@ jobs:
     - name: Run Trivy vulnerability scanner (SARIF)
       if: github.event_name == 'push'
       continue-on-error: true
-      uses: aquasecurity/trivy-action@v0.36.0
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
       with:
         scan-type: 'fs'
         scan-ref: '.'
@@ -79,14 +79,14 @@ jobs:
     - name: Upload Trivy scan results to GitHub Security tab
       if: github.event_name == 'push'
       continue-on-error: true
-      uses: github/codeql-action/upload-sarif@v4.39.7
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         sarif_file: 'trivy-results.sarif'
 
     - name: Run Trivy vulnerability scanner (Table)
       if: github.event_name == 'pull_request'
       continue-on-error: true
-      uses: aquasecurity/trivy-action@v0.36.0
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
       with:
         scan-type: 'fs'
         scan-ref: '.'
@@ -97,7 +97,7 @@ jobs:
 
     - name: Add vulnerability report to PR
       if: github.event_name == 'pull_request'
-      uses: actions/github-script@v9
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         script: |
           const fs = require('fs');
@@ -148,17 +148,17 @@ jobs:
     timeout-minutes: 60
     steps:
     - name: 'Checkout code'
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: 'Set up GraalVM'
-      uses: graalvm/setup-graalvm@v1
+      uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
       with:
         java-version: ${{ env.JAVA_VERSION }}
         distribution: ${{ env.GRAAL_DISTRIBUTION }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: 'Cache Maven packages'
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.m2/repository
         key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
