@@ -32,18 +32,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: 'Checkout GitHub repository'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           clean: true
 
       - name: 'Add Developer Command Prompt for Microsoft Visual C++'
         if: ${{ runner.os == 'Windows' }}
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
 
       - name: 'Set up GraalVM'
         if: ${{ matrix.setup == 'graalvm' }}
-        uses: graalvm/setup-graalvm@v1
+        uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: ${{ env.GRAAL_DISTRIBUTION }}
@@ -52,13 +52,13 @@ jobs:
 
       - name: 'Set up Java'
         if: ${{ matrix.setup == 'java' }}
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: ${{ env.JAVA_DISTRO }}
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: 'Cache Maven packages'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
@@ -90,7 +90,7 @@ jobs:
           ./mvnw -ntp -B --file pom.xml -Pdist package
 
       - name: 'Upload build artifact'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: artifacts-${{ runner.os }}-${{ runner.arch }}-${{ matrix.setup }}
           path: |
@@ -106,19 +106,19 @@ jobs:
       contents: write
     steps:
       - name: 'Checkout GitHub repository'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: 'Download all artifacts'
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
           pattern: artifacts-*
           merge-multiple: true
 
       - name: 'Set up Java'
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: ${{ env.JAVA_DISTRO }}
@@ -139,7 +139,7 @@ jobs:
 
       - name: 'JReleaser output'
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: jreleaser-logs
           path: |
