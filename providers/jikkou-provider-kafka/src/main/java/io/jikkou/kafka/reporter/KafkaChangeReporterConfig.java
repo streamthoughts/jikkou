@@ -41,6 +41,10 @@ public class KafkaChangeReporterConfig {
             .defaultValue(1)
             .description("The default replication factor used for creating topic");
 
+    private static final ConfigProperty<Map<String, Object>> CLIENT_CONFIG = ConfigProperty
+            .ofMap("kafka.client")
+            .defaultValue(HashMap::new);
+
     public static final ConfigProperty<Map<String, Object>> PRODUCER_CLIENT_CONFIG = ConfigProperty
             .ofMap("kafka.client")
             .displayName("Kafka Producer Client")
@@ -68,6 +72,15 @@ public class KafkaChangeReporterConfig {
 
     public String topicName() {
         return KAFKA_TOPIC_CONFIG.get(configuration);
+    }
+
+    /**
+     * Gets the Kafka client configuration, as defined by the user.
+     *
+     * @return the raw configuration.
+     */
+    public Map<String, Object> clientConfig() {
+        return CLIENT_CONFIG.get(configuration);
     }
 
     public Map<String, Object> producerConfig() {
