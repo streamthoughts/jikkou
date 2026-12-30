@@ -8,6 +8,8 @@ package io.jikkou.kafka;
 
 import io.jikkou.core.annotation.Provider;
 import io.jikkou.core.config.ConfigProperty;
+import io.jikkou.core.config.Configuration;
+import io.jikkou.core.exceptions.ConfigException;
 import io.jikkou.core.extension.ExtensionRegistry;
 import io.jikkou.core.models.Resource;
 import io.jikkou.core.models.change.GenericResourceChange;
@@ -22,6 +24,7 @@ import io.jikkou.kafka.collections.V1KafkaPrincipalAuthorizationList;
 import io.jikkou.kafka.collections.V1KafkaTopicList;
 import io.jikkou.kafka.health.KafkaBrokerHealthIndicator;
 import io.jikkou.kafka.internals.KafkaUtils;
+import io.jikkou.kafka.internals.OAuthBearerAllowedUrls;
 import io.jikkou.kafka.internals.admin.AdminClientContextFactory;
 import io.jikkou.kafka.internals.admin.AdminClientFactory;
 import io.jikkou.kafka.internals.admin.DefaultAdminClientFactory;
@@ -88,6 +91,15 @@ public final class KafkaExtensionProvider extends BaseExtensionProvider {
             .defaultValue(() -> List.of(
                 Pattern.compile("^confluent.*")
             ));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void configure(@NotNull Configuration configuration) throws ConfigException {
+        super.configure(configuration);
+        OAuthBearerAllowedUrls.allowTokenEndpoint(Config.CLIENT.get(configuration));
     }
 
     /**

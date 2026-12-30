@@ -126,6 +126,7 @@
         <reactor-core.version>3.8.2</reactor-core.version>
         <cel.version>0.9.1</cel.version>
         <avro.version>1.12.1</avro.version>
+        <jose4j.version>0.9.6</jose4j.version>
         <lz4.version>1.11.4</lz4.version>
         <snappy-java.version>1.1.10.9</snappy-java.version>
         <guava.version>33.7.2-jre</guava.version>
@@ -230,6 +231,12 @@
                 <groupId>org.apache.kafka</groupId>
                 <artifactId>kafka-clients</artifactId>
                 <version>${kafka.version}</version>
+            </dependency>
+            <!-- Optional dependency of kafka-clients, required for SASL/OAUTHBEARER -->
+            <dependency>
+                <groupId>org.bitbucket.b_c</groupId>
+                <artifactId>jose4j</artifactId>
+                <version>${jose4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.typesafe</groupId>

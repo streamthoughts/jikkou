@@ -18,6 +18,7 @@ import io.jikkou.core.io.Jackson;
 import io.jikkou.core.reconciler.ChangeResult;
 import io.jikkou.core.reporter.ChangeReporter;
 import io.jikkou.kafka.internals.KafkaRecord;
+import io.jikkou.kafka.internals.OAuthBearerAllowedUrls;
 import io.jikkou.kafka.internals.admin.AdminClientContext;
 import io.jikkou.kafka.internals.producer.DefaultProducerFactory;
 import io.jikkou.kafka.internals.producer.KafkaRecordSender;
@@ -81,6 +82,7 @@ public class KafkaChangeReporter implements ChangeReporter {
     @Override
     public void init(@NotNull ExtensionContext context) throws ConfigException {
         configuration = new KafkaChangeReporterConfig(context.configuration());
+        OAuthBearerAllowedUrls.allowTokenEndpoint(configuration.clientConfig());
         if (producerFactory == null) {
             producerFactory = new DefaultProducerFactory<>(
                     configuration.producerConfig(),

@@ -67,3 +67,32 @@ jikkou {
   }
 }
 ```
+
+### SASL/OAUTHBEARER
+
+The Kafka client can fetch its access token from an OAuth 2.0 token endpoint using the client credentials grant:
+
+```hocon
+jikkou {
+  provider.kafka {
+    enabled = true
+    type = io.jikkou.kafka.KafkaExtensionProvider
+    config = {
+      client {
+        bootstrap.servers = "localhost:9093"
+        security.protocol = "SASL_SSL"
+        sasl.mechanism = "OAUTHBEARER"
+        sasl.login.callback.handler.class = "org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginCallbackHandler"
+        sasl.oauthbearer.token.endpoint.url = "https://idp.example.com/oauth2/token"
+        sasl.jaas.config = "org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required clientId='my-client' clientSecret='my-secret' scope='my-scope';"
+      }
+    }
+  }
+}
+```
+
+{{% alert title="Note" color="info" %}}
+Kafka only accesses the OAuth endpoints listed in the `org.apache.kafka.sasl.oauthbearer.allowed.urls` JVM system
+property. Jikkou automatically adds the configured `sasl.oauthbearer.token.endpoint.url` to it, so there is nothing else
+to configure. As this property is JVM-wide, do not let untrusted users define the provider configuration.
+{{% /alert %}}
